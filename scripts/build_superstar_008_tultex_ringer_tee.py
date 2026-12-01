@@ -554,6 +554,8 @@ def build(scene):
     build_materials(tee, palette)
     counts = assign_materials(tee, label, roles)
     tee["Colorway"] = 0
+    # Library Overrides (scene fly-throughs) only keep a custom property flagged overridable.
+    tee.property_overridable_library_set('["Colorway"]', True)
     tee["Colorway values"] = "0 Navy / Gold, 1 Vintage White / Rio Red"
     tee["Base state"] = (f"Wearable3D Comfortable T-Shirt drape, scaled to the Tultex 246 spec "
                          f"(XY x{scale_info['scale_xy']:.3f}, Z x{scale_info['scale_z']:.3f}).")
