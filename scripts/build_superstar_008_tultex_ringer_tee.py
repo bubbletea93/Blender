@@ -79,10 +79,25 @@ SLEEVE_HEM_IN = SPEC["Sleeve hem height"]
 #   Navy body #252B39 -> #252B39              Gold rib #FDB619 -> #F5BB38 neck / #EEB321 cuff
 #   Vintage White #F2EFE8 -> #F4F1EA          Rio Red rib #A01929 -> #A61C2C neck / #981626 cuff
 # The gold is held at its first value: pushing it brighter only washes it toward pastel.
+# Print ink (last value, linear): sampled from Danh's photos of the printed shirts, not the trim:
+# a muted gold #B99C68 on navy and a soft red #B63131 on Vintage White, set relative to the body and
+# trim around them (the photos are phone shots): an ochre duller than the rib gold, a red a touch
+# lighter than the Rio Red rib.
 COLORWAYS = [
-    ("Navy / Gold", "#252B39", "#FDB619", (0.01, 0.0128, 0.02), (0.42, 0.2268, 0.0)),
-    ("Vintage White / Rio Red", "#F2EFE8", "#A01929", (0.4084, 0.4095, 0.3988), (0.1344, 0.0062, 0.0119)),
+    ("Navy / Gold", "#252B39", "#FDB619", (0.01, 0.0128, 0.02), (0.42, 0.2268, 0.0), (0.29, 0.19, 0.07)),
+    ("Vintage White / Rio Red", "#F2EFE8", "#A01929", (0.4084, 0.4095, 0.3988), (0.1344, 0.0062, 0.0119), (0.24, 0.016, 0.015)),
 ]
+
+# Front print: the superstar! wordmark over the star (art from Danh, 008.png, cropped to its bounds).
+# Size and placement measured from Danh's photos of the printed shirts: the print is 0.44 of the
+# chest width (9.45 in on the 21.5 in chest) and its top sits 2.9 in below the front neck band.
+# Vintage distress: procedural speckle that removes ink, "Print distress" 0..1 in the body shader.
+PRINT_TEXTURE = "//../../textures/props/superstar_008_ringer_print.png"
+PRINT_ASPECT = 3232 / 1454
+PRINT_WIDTH_IN = 9.45
+PRINT_TOP_BELOW_NECK_IN = 2.9
+PRINT_DISTRESS = 0.35
+PRINT_UV = "PrintUV"
 # Cotton jersey shading. The source material ships Specular IOR Level 1.0 / Roughness 0.685, a satin
 # look that turned the navy grey; jersey is near fully rough with low specular and a little sheen.
 FABRIC = {"Roughness": 0.95, "Specular IOR Level": 0.284, "Sheen Weight": 0.03}
@@ -297,7 +312,7 @@ def cuff_distance(tee):
 
 def build_palette():
     ng = bpy.data.node_groups.new(PALETTE, "ShaderNodeTree")
-    for name in ("Body", "Rib", "Stitch"):
+    for name in ("Body", "Rib", "Stitch", "Print"):
         ng.interface.new_socket(name, in_out="OUTPUT", socket_type="NodeSocketColor")
     n = ng.nodes
     out = n.new("NodeGroupOutput"); out.location = (900, 0)
@@ -307,8 +322,9 @@ def build_palette():
     pick.operation = "GREATER_THAN"; pick.inputs[1].default_value = 0.5
     pick.label = f"= 1 {COLORWAYS[1][0]}"
     ng.links.new(attr.outputs["Fac"], pick.inputs[0])
-    (n0, _, _, body0, rib0), (n1, _, _, body1, rib1) = COLORWAYS
-    rows = {"Body": (body0, body1), "Rib": (rib0, rib1), "Stitch": (body0, body1)}   # thread matches the body
+    (n0, _, _, body0, rib0, ink0), (n1, _, _, body1, rib1, ink1) = COLORWAYS
+    rows = {"Body": (body0, body1), "Rib": (rib0, rib1), "Stitch": (body0, body1),   # thread matches the body
+            "Print": (ink0, ink1)}
     for r, (socket, (c0, c1)) in enumerate(rows.items()):
         a = n.new("ShaderNodeRGB"); a.location = (150, 300 - r * 260); a.label = f"{n0} {socket}"
         a.outputs[0].default_value = (*c0, 1.0)
@@ -367,6 +383,7 @@ def build_materials(tee, palette):
     nt.links.new(grp.outputs["Body"], mix.inputs[6])
     nt.links.new(grp.outputs["Rib"], mix.inputs[7])
     nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    add_print(nt, bsdf, grp, mix)
 
     rib, *_ = from_source(RIB_MAT, "Rib")
     stitch, *_ = from_source(STITCH_MAT, "Stitch", normal=False)
@@ -375,6 +392,82 @@ def build_materials(tee, palette):
         tee.data.materials.append(m)
     bpy.data.materials.remove(src)
     return body, rib, stitch
+
+
+def add_print(nt, bsdf, grp, base_mix):
+    """Front print over the body colour: art alpha (PrintUV, clipped) minus a vintage speckle."""
+    x, y = bsdf.location.x - 1400, bsdf.location.y + 500
+
+    def node(kind, label, dx, dy, **props):
+        nd = nt.nodes.new(kind)
+        nd.name = nd.label = f"Print | {label}"
+        nd.location = (x + dx, y + dy)
+        for k, v in props.items():
+            setattr(nd, k, v)
+        return nd
+
+    uv = node("ShaderNodeUVMap", "PrintUV", 0, 0, uv_map=PRINT_UV)
+    img = bpy.data.images.load(bpy.path.abspath(PRINT_TEXTURE), check_existing=True)
+    img.filepath = PRINT_TEXTURE
+    img.name = "Superstar 008 | ringer print art"
+    tex = node("ShaderNodeTexImage", "art", 220, 0, image=img, extension="CLIP", interpolation="Cubic")
+    nt.links.new(uv.outputs[0], tex.inputs["Vector"])
+    # Distress: fine noise in object space; ink is removed where it falls below a threshold that rises
+    # with "Print distress" (0 = clean, 1 = heavily worn).
+    tc = node("ShaderNodeTexCoord", "coords", 0, -300)
+    noise = node("ShaderNodeTexNoise", "speckle", 220, -300)
+    noise.inputs["Scale"].default_value = 140.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.65
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    amount = node("ShaderNodeValue", "Print distress", 220, -560)
+    amount.outputs[0].default_value = PRINT_DISTRESS
+    thr = node("ShaderNodeMath", "threshold", 420, -560, operation="MULTIPLY_ADD")
+    nt.links.new(amount.outputs[0], thr.inputs[0])
+    thr.inputs[1].default_value = 0.22
+    thr.inputs[2].default_value = 0.28
+    keep = node("ShaderNodeMapRange", "keep ink", 620, -300, interpolation_type="SMOOTHSTEP")
+    nt.links.new(noise.outputs["Fac"], keep.inputs["Value"])
+    nt.links.new(thr.outputs[0], keep.inputs["From Min"])
+    lift = node("ShaderNodeMath", "edge", 620, -560, operation="ADD")
+    nt.links.new(thr.outputs[0], lift.inputs[0])
+    lift.inputs[1].default_value = 0.04
+    nt.links.new(lift.outputs[0], keep.inputs["From Max"])
+    ink = node("ShaderNodeMath", "ink coverage", 860, 0, operation="MULTIPLY")
+    nt.links.new(tex.outputs["Alpha"], ink.inputs[0])
+    nt.links.new(keep.outputs["Result"], ink.inputs[1])
+    over = node("ShaderNodeMix", "over body", 1100, 0, data_type="RGBA")
+    nt.links.new(ink.outputs[0], over.inputs["Factor"])
+    nt.links.new(base_mix.outputs[2], over.inputs[6])
+    nt.links.new(grp.outputs["Print"], over.inputs[7])
+    nt.links.new(over.outputs[2], bsdf.inputs["Base Color"])
+
+
+def print_uv(tee, co, label, roles):
+    """PrintUV: a straight-on (front) projection of the art onto the front panel's outer shell; every
+    other vertex maps outside 0..1, where the clipped texture is transparent."""
+    me = tee.data
+    centre_y = (co[:, 1].min() + co[:, 1].max()) / 2
+    fronts = [c for c in outer_parts(co, label, roles, "body") if co[label == c][:, 1].mean() < centre_y]
+    assert len(fronts) == 1, f"front outer shell not unique: {fronts}"
+    front = label == fronts[0]
+    neck = np.isin(label, [c for c, r in roles.items() if r == "neck"])
+    cf = neck & (np.abs(co[:, 0]) < .6 * INCH) & (co[:, 1] < centre_y)
+    neck_bottom = co[cf, 2].min()
+    w = PRINT_WIDTH_IN * INCH
+    h = w / PRINT_ASPECT
+    top = neck_bottom - PRINT_TOP_BELOW_NECK_IN * INCH
+    uv_v = np.full((len(co), 2), -1.0, np.float32)
+    uv_v[front, 0] = (co[front, 0] + w / 2) / w
+    uv_v[front, 1] = (co[front, 2] - (top - h)) / h
+    loops = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", loops)
+    layer = me.uv_layers.get(PRINT_UV) or me.uv_layers.new(name=PRINT_UV, do_init=False)
+    layer.data.foreach_set("uv", uv_v[loops].ravel())
+    base = me.uv_layers[0]
+    me.uv_layers.active = base
+    base.active_render = True
+    return {"neck_bottom_z": float(neck_bottom), "print_top_z": float(top), "width_m": w, "height_m": h}
 
 
 def assign_materials(tee, label, roles):
@@ -456,6 +549,7 @@ def build(scene):
     tee.scale = (1, 1, 1)
     scale_info = fit_to_spec(tee)
     label, roles, co, hem_edge = cuff_distance(tee)
+    placement = print_uv(tee, co, label, roles)
     palette = build_palette()
     build_materials(tee, palette)
     counts = assign_materials(tee, label, roles)
@@ -475,6 +569,9 @@ def build(scene):
     coll["Colorways"] = "; ".join(f"{i} {c[0]} (body {c[1]}, rib {c[2]})" for i, c in enumerate(COLORWAYS))
     coll["Measurements (inches)"] = SPEC
     coll["Measured on the model (inches)"] = report
+    coll["Front print"] = (f"superstar! wordmark and star ({PRINT_TEXTURE}), {PRINT_WIDTH_IN} in wide, top "
+                           f"{PRINT_TOP_BELOW_NECK_IN} in below the front neck band, ink per colourway, "
+                           f"distress {PRINT_DISTRESS} (node 'Print | Print distress' in {BODY_MAT})")
     coll["Built by"] = "scripts/build_superstar_008_tultex_ringer_tee.py"
     coll.asset_mark()
     coll.asset_data.author = "Wearable3D (base mesh)"
