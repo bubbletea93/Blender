@@ -37,6 +37,17 @@ LIFT_FROM = 0.40
 LIFT = 0.55
 NEUTRAL_C = 0.012
 
+# Paper mode (set PAPER = True before apply(); scripts/apply_superstar_008_white_background.py does):
+# on the white background nothing may read grey or black, so every stop runs between its ink's deepest
+# saturated key (PAPER_DEEP, e.g. cobalt, not navy) and the collage ink itself, never toward black or
+# a pale tint; chroma is boosted (PAPER_CHROMA) against AgX's desaturation, and cream, which reads
+# grey-beige on white, becomes yellow.
+PAPER = False
+PAPER_DEEP = {"sky blue": "#1F5CA6", "bubblegum pink": "#C64F7D", "sunny yellow": "#DC861A",
+              "red-orange": "#AB3013", "leaf green": "#3D7B34"}
+PAPER_CHROMA = 1.25
+PAPER_SWAP = {"cream": "sunny yellow"}
+
 # Ink shading ramps, darkest to lightest (sRGB keys; the number is a label of the key's rough OKLab
 # lightness - interpolation uses each key's true lightness). One key is the collage ink itself.
 INKS = {
@@ -156,6 +167,12 @@ def recolour(rgb, material_name):
         return tuple(rgb)                                    # greys stay grey
     rule = MAPS.get(material_name, {})
     ink = rule if isinstance(rule, str) else rule.get(family(L, C, h), DEFAULT[family(L, C, h)])
+    if PAPER:
+        ink = PAPER_SWAP.get(ink, ink)
+        deep = lin_to_oklab(*hex_lin(PAPER_DEEP[ink]))[0]
+        t = min(max((L - 0.1) / 0.75, 0.0), 1.0)
+        Lp, a2, b2 = shade(ink, deep + t * (_INK_L[ink] - deep))
+        return oklab_to_lin(Lp, a2 * PAPER_CHROMA, b2 * PAPER_CHROMA)
     if L > LIFT_FROM and _INK_L[ink] > L:
         L += LIFT * (_INK_L[ink] - L)
     return oklab_to_lin(*shade(ink, L))
