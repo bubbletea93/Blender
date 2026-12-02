@@ -7,7 +7,8 @@ to come back into what remains, so Astro Boy has more motion of his own.
 
 AstroBoy_Rig's "Flight gestures" NLA track (COMBINE strips over the base pose and the chase banking) is
 rebuilt from f648 on per GESTURES; strips that end before the cut are kept, and the one the cut runs
-through (Canopy tuck) is shortened to end before it. The later beats hold:
+through (Canopy tuck) is shortened to end before it, easing out over TUCK_EASE frames so the frames
+before the cut (the seamless loop's preroll) flow into it. The later beats hold:
   * Throttle punch keeps its "Boost" / "Right fist leads" beat at f937 (action frame ~44), now at 1.1x
     instead of a 1.83x slow-motion, so the Air brake before it and a Scissor correction after it fit;
   * Slip right, Axial roll and Lunar reach ("Turn into the star", f1297) keep their frames.
@@ -28,6 +29,7 @@ import bpy
 RIG = "AstroBoy_Rig"
 TRACK = "Flight gestures"
 CUT = 648
+TUCK_EASE = 42            # frames over which the cut-through gesture eases out before CUT
 # (strip name, action, start frame, scale) from the cut on; each plays its whole action.
 GESTURES = [
     ("Course check.002", "Astro Boy • Course check", 648, 1.0),        # back from the cut opening
@@ -49,6 +51,18 @@ def retime():
     for s in track.strips:                                   # the strip the cut runs through
         if s.frame_end >= CUT:
             s.action_frame_end = s.action_frame_start + (CUT - 1 - s.frame_start) / s.scale
+            # ...eases out (S-curve influence) to nothing by the cut: the loop's preroll plays the
+            # frames before CUT, and a gesture cut off mid-move snapped the pose at CUT
+            s.blend_out = 0.0
+            s.use_animated_influence = True
+            fc = s.fcurves.find("influence")
+            fc.keyframe_points.clear()
+            fc.keyframe_points.add(2)
+            for k, (x, y) in zip(fc.keyframe_points, ((CUT - 1 - TUCK_EASE, 1.0), (CUT - 1, 0.0))):
+                k.co = (x, y)
+                k.interpolation = "BEZIER"
+                k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+            fc.update()
     for name, action_name, start, scale in GESTURES:
         action = bpy.data.actions[action_name]
         s = track.strips.new(name, start, action)
