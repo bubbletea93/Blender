@@ -328,7 +328,7 @@ def build():
             showcased.append((tee, t["cross"], _print_centre_mesh(tee)))
         focus[fname] = len(_focus_pull(scene, cam, showcased))
         for t in TEES:
-            scene.timeline_markers.new(f"{PREFIX}{t['name']} crosses the lens", frame=t["cross"])
+            scene.timeline_markers.new(f"{PREFIX}{t['name']} crosses the lens", frame=round(shaka._scene_frame(scene, t["cross"])))
 
     for fname, fmt in FORMATS.items():
         scene = bpy.data.scenes[fmt["scene"]]

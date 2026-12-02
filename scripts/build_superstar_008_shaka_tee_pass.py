@@ -179,11 +179,19 @@ def _fcurves(obj):
     return action.fcurves
 
 
+def _scene_frame(scene, frame):
+    """The scene's own frame number for animation-time `frame`. The portrait scene renders at
+    30 fps for Instagram through time remapping (Old 100 -> New 125) over animation keyed at
+    24 fps, so its frame numbers run 1.25x the action's; the landscape scene's are the same."""
+    return frame * scene.render.frame_map_new / scene.render.frame_map_old
+
+
 def _evaluated(scene, frame, *objs):
-    """World matrices at `frame` from this scene's own depsgraph. Only the active scene's
-    depsgraph writes back to the original objects, so reading obj.matrix_world after
+    """World matrices at animation-time `frame` from this scene's own depsgraph. Only the active
+    scene's depsgraph writes back to the original objects, so reading obj.matrix_world after
     frame_set on the other scene returns stale values."""
-    scene.frame_set(frame)
+    f = _scene_frame(scene, frame)
+    scene.frame_set(math.floor(f), subframe=f - math.floor(f))
     dg = scene.view_layers[0].depsgraph
     return [o.evaluated_get(dg).matrix_world.copy() for o in objs]
 
@@ -337,7 +345,7 @@ def build():
             _animate(pivot, t, fmt, scene, cam, rig)
 
         for t in TEES:
-            scene.timeline_markers.new(f"{PREFIX}{t['name']} crosses the lens", frame=t["cross"])
+            scene.timeline_markers.new(f"{PREFIX}{t['name']} crosses the lens", frame=round(_scene_frame(scene, t["cross"])))
 
     # Each scene sees only its own format's tees.
     for fname, fmt in FORMATS.items():
