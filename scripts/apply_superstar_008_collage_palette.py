@@ -18,8 +18,7 @@ is kept. How:
   * neutral greys (the pigment's alpha ramps) are left alone.
 
 The original colours are stored on each material ("Collage palette originals"); --remove restores
-them exactly. Re-running replaces the palette. Refuses to run over the per-shirt palette keys
-(scripts/apply_superstar_008_shirt_palettes.py); remove those first.
+them exactly. Re-running replaces the palette.
 
     blender -b scenes/superstar_008_astro_boy_abstract_flight.blend \
         --python scripts/apply_superstar_008_collage_palette.py -- [--remove] [--save]
@@ -33,7 +32,6 @@ import sys
 import bpy
 
 ORIGINALS = "Collage palette originals"
-SHIRT_ORIGINALS = "Shirt palette originals"
 PREFIXES = ("Ink |", "Marbled current", "Marbled horizon", "Fine trail", "Passage |", "Suspended pigment |")
 LIFT_FROM = 0.40
 LIFT = 0.55
@@ -194,8 +192,6 @@ def remove():
 
 
 def apply():
-    if any(SHIRT_ORIGINALS in m for m in bpy.data.materials):
-        raise RuntimeError("the per-shirt palette keys are applied; run apply_superstar_008_shirt_palettes.py --remove first")
     remove()
     count, mats = 0, 0
     for m in bpy.data.materials:
