@@ -1,0 +1,13 @@
+{
+  "title": "Oversized hoodie",
+  "author": "Ariss (@1its_ariss); listed as Mug (@1Its_Mug) in the GLB's embedded metadata",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/oversized-hoodie-4f687fc4c4714de2a721e1aab2020fc8",
+  "acquisition": "Downloaded 2026-12-02 from the artist's Sketchfab listing using the GLB converted format.",
+  "file": "source/oversized_hoodie.glb",
+  "sha256": "08299368e1dab70d0af1666cb5505725357e1d6ef9af33a2473348fd24a017f8",
+  "original_download_preserved": true,
+  "used_by": "scripts/build_astro_boy_hoodie_pants.py -> assets/characters/astro_boy_movie_2009.blend, object \"Hoodie\" (design reference for the default main(hoodie=\"d_style\"); geometry only in main(hoodie=\"d\"))",
+  "changes": "Not imported as-is. The hoodie in astro_boy_movie_2009.blend (2026-12-03) is rebuilt procedurally to this model's design: long body, kangaroo pocket, long drawstrings, drop-shoulder seams, upper-sleeve flap pockets; none of its geometry or textures are used. The script's alternative main(hoodie=\"d\") cuts the hood off, scales the front and back body panels onto the Astro Boy model and projects the fitted hoodie onto them (low-passed); its sleeves, hood, fused drawstrings and baked base-color texture are never used."
+}
