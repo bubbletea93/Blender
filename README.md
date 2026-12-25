@@ -59,9 +59,9 @@ verification](notes/lacquer_shared_pearl_finish.md).
 
 ### ZEN builder gel film
 
-A 15-second product film for ZEN Japanese builder gel, 3840 x 2160 at 30 fps, in six shots with one `.blend` each. All six link `assets/products/zen_builder_gel.blend` and nothing else. The jar, lights and set are plain links, placed with collection instances, so there are no overrides to maintain.
+A 21-second product film for ZEN Japanese builder gel, 3840 x 2160 at 30 fps, in six shots with one `.blend` each. All six link `assets/products/zen_builder_gel.blend` and nothing else. The jar, lights and set are plain links, placed with collection instances, so there are no overrides to maintain.
 
-The style rules, shot list, timing controls, rebuild and render commands, and the stand-ins still to replace are in [ZEN style and shots](notes/zen_builder_gel_style_and_shots.md). Run `scripts/zen_builder_gel/check_shots.py` after editing a shot to confirm that all six still match and cut together.
+The style rules, shot list, timing controls, rebuild and render commands, and the stand-ins still to replace are in [ZEN style and shots](notes/zen_builder_gel_style_and_shots.md). The hand is a CC BY scan by yanix that **must be credited** wherever the film is published; the credit line is in those notes. Run `scripts/zen_builder_gel/check_shots.py` after editing a shot to confirm that all six still match and cut together.
 
 ## Git and Git LFS
 
