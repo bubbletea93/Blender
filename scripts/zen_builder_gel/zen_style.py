@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 LIBRARY = REPO / "assets/products/zen_builder_gel.blend"
 TEXTURES = REPO / "textures/products/zen_builder_gel"
 SCENES = REPO / "scenes"
-HAND_SOURCE = REPO / "assets/props/community/blender_studio_hand/source/realistic_hand.blend"
+HAND_SOURCE = REPO / "assets/props/community/female_hand_scan/source/jul_hand.fbx"
 
 FPS = 30
 HERO = 6  # Yoshino Cherry. Change this, then rebuild the library and all six shots, to star another shade.
