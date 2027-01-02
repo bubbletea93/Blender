@@ -10,9 +10,11 @@ This repository is set up for Blender project source files.
   - `gel_polish_lapohka_shot3_199_284.blend` — LiquiGen liquid entry, frames 199–284. Loads the v010 clearance Alembic caches from `cache/gel_polish_lapohka_shot3_199_284/` (gitignored, 17 GB; regenerate from `gel_polish_lapohka_shot3_199_284.liquigen` + `gel_polish_lapohka_shot3_199_284_liquigen_proxy.fbx`).
   - `gel_polish_lapohka_shot4_285_375.blend` — bottle array with fine lacquer shimmer, frames 285–375.
   - `gel_polish_lapohka_shot5_376_528.blend` — finished brand collection finale, frames 376–528. The hero drops into the front row of the six-by-six, 36-shade rack, beside the user-sized sample board on a seamless mauve/lavender studio floor. The board has the Hang Pure logo, stitched leather, and 72 magnetic cat-eye samples with fine shimmer. See [Shot 5 controls and reference analysis](notes/shot5_polish_finale_reference_analysis.md) and [brand collection direction](notes/shot5_brand_collection_direction.md).
+  - `zen_builder_gel_01_petal_spin.blend` to `zen_builder_gel_06_collection.blend` — the ZEN builder gel salon film, frames 0–449. See [ZEN builder gel film](#zen-builder-gel-film).
   - `gel_polish_lapohka_shot5_portrait_rack_376_528.blend` — selected mobile 9:16 version of Shot 5, 1080 × 1920 at 30 fps. The rack is presented alone with a lower, frontal camera while preserving the hero landing. See [portrait framing and verification](notes/shot5_portrait_mobile.md).
 - `assets/` for reusable, linkable `.blend` files. Each top-level collection / world is marked as an asset for the Asset Browser.
   - `assets/products/gel_polish_bossa_animation.blend` — normalized, evaluated snapshot of the current product for the Bossa portrait sequence. Four shared render meshes retain the original UVs and source materials; front faces -Y and the base sits at Z0.
+  - `assets/products/zen_builder_gel.blend` — everything the six ZEN shots share: jar, twelve shades and lids, brush, hand, magnolia, paper set, lights and world. Built by `scripts/zen_builder_gel/build_library.py`.
   - `assets/props/brand_collection_bottle_rack_36.blend` — complete six-tier, six-column display with 36 distinct shades matching the sample board. Shared finished product meshes retain full surface detail while supporting efficient rigid motion blur.
   - `assets/props/brand_collection_sample_board.blend` — original pearl-bordered sample display with 72 tips and 36 paired shades numbered 211–246; contains the user's resized geometry with the stand removed. The current scene uses the separately derived `brand_collection_sample_board_stitched.blend`: sewn pearl-white leather backer, Hang Pure logo, and fine magnetic shimmer. Its linkable collection is `Prop_BrandCollection_SampleBoard_Stitched`.
   - `assets/props/community/` — original community downloads and provenance retained for reference. The unused tray and glass-holder adaptations have been removed from the active project.
@@ -54,6 +56,12 @@ The lacquer's pearlescent finish is shared through `Lacquer_RenderGlitter_SHARED
 in the product asset. Edit that core and reload the linked scenes to update their
 shimmer while retaining local shade animation. See [finish controls and render
 verification](notes/lacquer_shared_pearl_finish.md).
+
+### ZEN builder gel film
+
+A 24-second product film for ZEN Japanese builder gel, 3840 x 2160 at 30 fps, in six shots with one `.blend` each. All six link `assets/products/zen_builder_gel.blend` and nothing else. The jar, lights and set are plain links, placed with collection instances, so there are no overrides to maintain.
+
+The style rules, shot list, timing controls, rebuild and render commands, and the stand-ins still to replace are in [ZEN style and shots](notes/zen_builder_gel_style_and_shots.md). The hand is a CC BY scan by yanix that **must be credited** wherever the film is published; the credit line is in those notes. Run `scripts/zen_builder_gel/check_shots.py` after editing a shot to confirm that all six still match and cut together.
 
 ## Git and Git LFS
 

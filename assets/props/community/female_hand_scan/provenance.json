@@ -1,0 +1,14 @@
+{
+  "title": "Female Hand",
+  "author": "yanix",
+  "license": "CC BY 4.0",
+  "attribution": "\"Female Hand\" (https://sketchfab.com/3d-models/female-hand-0144539af191427fb6b8185a17bac675) by yanix, licensed under CC Attribution (http://creativecommons.org/licenses/by/4.0/). Modified: posed, retextured and given new nails.",
+  "attribution_required": true,
+  "source_url": "https://sketchfab.com/3d-models/female-hand-0144539af191427fb6b8185a17bac675",
+  "acquisition": "Downloaded from Sketchfab while signed in",
+  "downloaded": "2026-12-24",
+  "file": "jul_hand.fbx",
+  "sha256": "29613725079591fe6dd8960c23b595cfd1da1c9871528500bcbdc7e90e003452",
+  "original_download_preserved": false,
+  "note": "3D scan, geometry unchanged in this file. scripts/zen_builder_gel/hand.py poses it and adds the skin material and nails."
+}
